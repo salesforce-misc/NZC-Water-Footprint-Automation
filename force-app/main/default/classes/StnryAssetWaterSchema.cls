@@ -18,6 +18,7 @@ public inherited sharing class StnryAssetWaterSchema {
 
     private static Map<String, String> actvtyFieldCache;
     private static Map<String, String> ftprntFieldCache;
+    private static String ftprntStageCache;
 
     /**
      * Returns the start date field API name for StnryAssetWaterActvty.
@@ -58,8 +59,6 @@ public inherited sharing class StnryAssetWaterSchema {
         }
         return ftprntFieldCache.get('end');
     }
-
-    private static String ftprntStageCache;
 
     /**
      * Returns a valid default value for FootprintStage on StnryAssetWaterFtprnt.
@@ -102,46 +101,55 @@ public inherited sharing class StnryAssetWaterSchema {
             return result;
         }
         Map<String, Schema.SObjectField> fieldMap = t.getDescribe().fields.getMap();
-        for (String cand : START_CANDIDATES) {
-            if (fieldMap.containsKey(cand)) {
-                Schema.DescribeFieldResult dfr = fieldMap.get(cand).getDescribe();
-                if (dfr.getType() == Schema.DisplayType.Date) {
-                    result.put('start', cand);
-                    break;
-                }
-            }
-        }
-        if (result.get('start') == null) {
-            for (String key : fieldMap.keySet()) {
-                if (key.toLowerCase().contains('strt') || key.toLowerCase().contains('start')) {
-                    Schema.DescribeFieldResult dfr = fieldMap.get(key).getDescribe();
-                    if (dfr.getType() == Schema.DisplayType.Date) {
-                        result.put('start', key);
-                        break;
-                    }
-                }
-            }
-        }
-        for (String cand : END_CANDIDATES) {
-            if (fieldMap.containsKey(cand)) {
-                Schema.DescribeFieldResult dfr = fieldMap.get(cand).getDescribe();
-                if (dfr.getType() == Schema.DisplayType.Date) {
-                    result.put('end', cand);
-                    break;
-                }
-            }
-        }
-        if (result.get('end') == null) {
-            for (String key : fieldMap.keySet()) {
-                if (key.toLowerCase().contains('end')) {
-                    Schema.DescribeFieldResult dfr = fieldMap.get(key).getDescribe();
-                    if (dfr.getType() == Schema.DisplayType.Date) {
-                        result.put('end', key);
-                        break;
-                    }
-                }
-            }
-        }
+        result.put('start', findStartDateField(fieldMap));
+        result.put('end', findEndDateField(fieldMap));
         return result;
+    }
+
+    private static String findStartDateField(Map<String, Schema.SObjectField> fieldMap) {
+        String found = findDateFieldFromCandidates(fieldMap, START_CANDIDATES);
+        if (found != null) {
+            return found;
+        }
+        return findDateFieldByKeyword(fieldMap, new List<String>{ 'strt', 'start' });
+    }
+
+    private static String findEndDateField(Map<String, Schema.SObjectField> fieldMap) {
+        String found = findDateFieldFromCandidates(fieldMap, END_CANDIDATES);
+        if (found != null) {
+            return found;
+        }
+        return findDateFieldByKeyword(fieldMap, new List<String>{ 'end' });
+    }
+
+    private static String findDateFieldFromCandidates(
+        Map<String, Schema.SObjectField> fieldMap,
+        List<String> candidates
+    ) {
+        for (String cand : candidates) {
+            if (fieldMap.containsKey(cand) && isDateField(fieldMap.get(cand))) {
+                return cand;
+            }
+        }
+        return null;
+    }
+
+    private static String findDateFieldByKeyword(
+        Map<String, Schema.SObjectField> fieldMap,
+        List<String> keywords
+    ) {
+        for (String key : fieldMap.keySet()) {
+            String keyLower = key.toLowerCase();
+            for (String kw : keywords) {
+                if (keyLower.contains(kw) && isDateField(fieldMap.get(key))) {
+                    return key;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Boolean isDateField(Schema.SObjectField field) {
+        return field != null && field.getDescribe().getType() == Schema.DisplayType.Date;
     }
 }

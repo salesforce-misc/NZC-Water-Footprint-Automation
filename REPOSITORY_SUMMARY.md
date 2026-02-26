@@ -6,7 +6,7 @@ LLM-optimized overview of the Water Footprint Automation project structure, arch
 
 - **Platform**: Salesforce (Net Zero Cloud / Sustainability Cloud)
 - **Patterns**: Apex Enterprise Patterns (fflib) — Selector, Service, Unit of Work
-- **Objects**: Net Zero Cloud objects (StnryAssetWaterActvty, StnryAssetWaterFtprnt, StnryAssetEnvrSrc), GeneratedWaste
+- **Objects**: Net Zero Cloud objects (StnryAssetWaterActvty, StnryAssetWaterFtprnt, StnryAssetEnvrSrc)
 
 ## Architecture
 
@@ -61,12 +61,8 @@ force-app/main/default/
 │   └── fflib_*.cls                  # Trimmed fflib framework
 ├── triggers/
 │   └── StnryAssetWaterActvtyTrigger.trigger
-├── labels/
-│   └── fflib-Apex-Common-CustomLabels.labels-meta.xml
-scripts/
-├── transform-waste-csv.py           # CSV transform for GeneratedWaste
-├── run-upsert.sh                    # Bulk upsert script
-└── README-data-load.md              # Data load instructions
+└── labels/
+    └── fflib-Apex-Common-CustomLabels.labels-meta.xml
 ```
 
 ## Key Objects
@@ -74,11 +70,8 @@ scripts/
 - **StnryAssetWaterActvty**: Water activity records (Net Zero Cloud)
 - **StnryAssetWaterFtprnt**: Water footprint records (Net Zero Cloud)
 - **StnryAssetEnvrSrc**: Environment source / facility (Net Zero Cloud)
-- **GeneratedWaste**: Waste data (custom or managed)
 
-## Data Load
-
-See `scripts/README-data-load.md` for GeneratedWaste bulk data load (transform CSV, upsert via `sf data upsert bulk`).
+**Note:** Bulk data load scripts (transform-waste-csv.py, transform-water-csv.py, run-upsert.sh, etc.) are not included in this repository; they are excluded via `.gitignore`. This repo contains only the Apex automation (trigger, service, selector, schema).
 
 ## Development
 

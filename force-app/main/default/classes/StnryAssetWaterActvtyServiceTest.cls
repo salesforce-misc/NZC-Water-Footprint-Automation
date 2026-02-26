@@ -11,11 +11,14 @@
 private class StnryAssetWaterActvtyServiceTest {
     @IsTest
     static void linkOrCreateFootprints_emptyList_doesNothing() {
-        StnryAssetWaterActvtyService svc = StnryAssetWaterActvtyService.newInstance();
-        Test.startTest();
-        svc.linkOrCreateFootprints(new List<SObject>());
-        Test.stopTest();
-        System.assert(true, 'Empty list should complete without error');
+        User runAsUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
+        Test.runAs(runAsUser) {
+            StnryAssetWaterActvtyService svc = StnryAssetWaterActvtyService.newInstance();
+            Test.startTest();
+            svc.linkOrCreateFootprints(new List<SObject>());
+            Test.stopTest();
+            System.assert(true, 'Empty list should complete without error');
+        }
     }
 
     @IsTest

@@ -1,6 +1,6 @@
 # 💧 Water Footprint Automation
 
-> **A Salesforce Net Zero Cloud accelerator for water footprint automation and waste data loading, built with Apex Enterprise Patterns (fflib)**
+> **A Salesforce Net Zero Cloud accelerator for automatic water footprint linking, built with Apex Enterprise Patterns (fflib)**
 
 [![Salesforce](https://img.shields.io/badge/Salesforce-00A1E0?style=for-the-badge&logo=salesforce&logoColor=white)](https://salesforce.com)
 [![Net Zero Cloud](https://img.shields.io/badge/Net_Zero_Cloud-FFB000?style=for-the-badge&logo=salesforce&logoColor=white)](https://help.salesforce.com/s/articleView?id=sf.net_zero_cloud_intro.htm)
@@ -28,12 +28,6 @@
 - **Schema-Aware**: Handles StartDate/StrtDt field variations across Net Zero Cloud orgs
 - **Unit of Work**: All DML via fflib_SObjectUnitOfWork for bulkified, transactional operations
 
-### 📊 **Bulk Data Loading**
-
-- **GeneratedWaste Upsert**: Transform CSV and bulk upsert via Salesforce CLI with External ID
-- **StnryAssetWaterActvty Load**: Transform water activity CSVs, resolve Facility → StnryAssetEnvrSrcId, fetch picklist values from org
-- **Batch Processing**: Scripts support test runs (500 records) and full batch processing (10k per batch)
-
 ### 🏗️ **Enterprise Patterns**
 
 - **Selector/Service Layering**: Encapsulated SOQL in Selectors, business logic in Services
@@ -53,7 +47,6 @@ Before you begin, ensure you have the following:
 - ✅ **Salesforce CLI** (latest version recommended)
 - ✅ **Salesforce user** with deployment permissions
 - ✅ **Active Salesforce org** (Sandbox or Developer Edition)
-- ✅ **Python 3** (for data load transform scripts, if using bulk data load)
 
 ---
 
@@ -122,16 +115,9 @@ After deploying with any method above, complete these manual steps:
    - Ensure StnryAssetWaterActvty, StnryAssetWaterFtprnt, and StnryAssetEnvrSrc exist in your org
    - The trigger and service expect standard Net Zero Cloud schema
 
-2. **External ID Fields (for Data Load)**
-   - If using GeneratedWaste bulk load: Mark `External_Id__c` as External ID on GeneratedWaste (Setup → Object Manager → GeneratedWaste → Fields)
-   - If using StnryAssetWaterActvty bulk load: Mark `External_Id__c` as External ID on StnryAssetWaterActvty
-
-3. **Assign Permissions**
+2. **Assign Permissions**
    - Grant users access to the custom classes and trigger as needed
    - Ensure profiles/permission sets include access to StnryAssetWaterActvty and StnryAssetWaterFtprnt
-
-4. **Data Load (Optional)**
-   - Follow the [Usage instructions](#-usage) below to run bulk data loads for GeneratedWaste or StnryAssetWaterActvty
 
 ---
 
@@ -141,24 +127,10 @@ After deploying with any method above, complete these manual steps:
 
 The StnryAssetWaterActvty trigger runs automatically on insert:
 
-1. **Create** StnryAssetWaterActvty records (via UI, API, or bulk load)
+1. **Create** StnryAssetWaterActvty records (via UI, API, or Data Loader)
 2. **Trigger fires** after insert and delegates to `StnryAssetWaterActvtyService.linkOrCreateFootprints()`
 3. **Service** finds or creates matching StnryAssetWaterFtprnt records and populates `StnryAssetWaterFtprntId` on activities
 4. **No manual steps** required — footprint linking is fully automated
-
-### 📊 **GeneratedWaste Bulk Data Load**
-
-1. **Prepare** your CSV with waste data (see [scripts/README-data-load.md](scripts/README-data-load.md))
-2. **Transform** the CSV: `python3 scripts/transform-waste-csv.py --csv "your-file.csv" --org MyOrg --output-dir scripts/results`
-3. **Test run** (500 records): `sf data upsert bulk --sobject GeneratedWaste --file scripts/results/generated-waste-test.csv --external-id External_Id__c --target-org MyOrg --wait 5`
-4. **Full run**: `./scripts/run-upsert.sh MyOrg full`
-
-### 💧 **StnryAssetWaterActvty Bulk Data Load**
-
-1. **Prepare** your water activity CSV
-2. **Transform**: `python3 scripts/transform-water-csv.py --csv "your-water.csv" --org MyOrg --output-dir scripts/results`
-3. **Test run** (500 records): `sf data upsert bulk --sobject StnryAssetWaterActvty --file scripts/results/water-activity-test.csv --external-id External_Id__c --target-org MyOrg --wait 5`
-4. **Full run**: `./scripts/run-upsert-water.sh MyOrg full`
 
 ---
 
@@ -170,8 +142,6 @@ This accelerator contains the following metadata:
 - **4 Custom Apex Classes** (`StnryAssetWaterActvtyService`, `StnryAssetWaterFtprntSelector`, `StnryAssetWaterSchema`, `Application`)
 - **4 Test Classes** (`StnryAssetWaterActvtyServiceTest`, `StnryAssetWaterActvtyTriggerTest`, `StnryAssetWaterFtprntSelectorTest`, `StnryAssetWaterSchemaTest`)
 - **fflib Framework** (trimmed subset: UnitOfWork, Selector, Application, QueryFactory, SObjects, etc.)
-- **2 Python Scripts** (`transform-waste-csv.py`, `transform-water-csv.py`)
-- **2 Shell Scripts** (`run-upsert.sh`, `run-upsert-water.sh`)
 
 ### Architecture Diagram
 
@@ -239,7 +209,7 @@ When reporting bugs, please include:
 
 ## 🆘 Support
 
-- 📚 **Documentation**: See [REPOSITORY_SUMMARY.md](REPOSITORY_SUMMARY.md) for architecture details and [scripts/README-data-load.md](scripts/README-data-load.md) for data load instructions
+- 📚 **Documentation**: See [REPOSITORY_SUMMARY.md](REPOSITORY_SUMMARY.md) for architecture details
 - 🐛 **Issues**: Report bugs via [GitHub Issues](https://github.com/YOUR_GITHUB_ORG/water-footprint-automation/issues)
 - 💬 **Discussions**: Join the conversation in [GitHub Discussions](https://github.com/YOUR_GITHUB_ORG/water-footprint-automation/discussions)
 - 📧 **Contact**: Reach out to the maintainers for enterprise support

@@ -11,13 +11,16 @@
 private class StnryAssetWaterFtprntSelectorTest {
     @IsTest
     static void selectByEnvrSrcIdsAndDateRange_emptySet_returnsEmpty() {
-        StnryAssetWaterFtprntSelector sel = new StnryAssetWaterFtprntSelector();
-        List<SObject> result = sel.selectByEnvrSrcIdsAndDateRange(
-            new Set<Id>(),
-            Date.newInstance(2024, 1, 1),
-            Date.newInstance(2024, 12, 31)
-        );
-        System.assertEquals(0, result.size(), 'Should return empty list for empty envrSrcIds');
+        User runAsUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
+        Test.runAs(runAsUser) {
+            StnryAssetWaterFtprntSelector sel = new StnryAssetWaterFtprntSelector();
+            List<SObject> result = sel.selectByEnvrSrcIdsAndDateRange(
+                new Set<Id>(),
+                Date.newInstance(2024, 1, 1),
+                Date.newInstance(2024, 12, 31)
+            );
+            System.assertEquals(0, result.size(), 'Should return empty list for empty envrSrcIds');
+        }
     }
 
     @IsTest

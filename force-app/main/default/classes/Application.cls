@@ -10,24 +10,27 @@
  */
 public with sharing class Application extends fflib_Application {
     private static final Map<String, Schema.SObjectType> SOBJECT_TYPE_CACHE = new Map<String, Schema.SObjectType>();
-
-    public static Schema.SObjectType getSObjectType(String apiName) {
-        if (!SOBJECT_TYPE_CACHE.containsKey(apiName)) {
-            SOBJECT_TYPE_CACHE.put(apiName, Schema.getGlobalDescribe().get(apiName));
-        }
-        return SOBJECT_TYPE_CACHE.get(apiName);
-    }
-
     public static final fflib_Application.UnitOfWorkFactory UnitOfWork =
         new fflib_Application.UnitOfWorkFactory(
             new List<Schema.SObjectType>{
                 getSObjectType('StnryAssetWaterActvty'),
                 getSObjectType('StnryAssetWaterFtprnt')
             });
-
     public static final fflib_Application.SelectorFactory Selector =
         new fflib_Application.SelectorFactory(
             new Map<Schema.SObjectType, Type>{
                 getSObjectType('StnryAssetWaterFtprnt') => StnryAssetWaterFtprntSelector.class
             });
+
+    /**
+     * Returns the SObjectType for the given object API name.
+     * @param apiName The API name of the SObject (e.g. 'Account', 'StnryAssetWaterActvty').
+     * @return The Schema.SObjectType, or null if not found.
+     */
+    public static Schema.SObjectType getSObjectType(String apiName) {
+        if (!SOBJECT_TYPE_CACHE.containsKey(apiName)) {
+            SOBJECT_TYPE_CACHE.put(apiName, Schema.getGlobalDescribe().get(apiName));
+        }
+        return SOBJECT_TYPE_CACHE.get(apiName);
+    }
 }
