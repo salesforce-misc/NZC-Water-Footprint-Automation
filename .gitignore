@@ -33,6 +33,9 @@ node_modules/
 # Cursor IDE
 .cursor/
 
+# Scripts and data load output
+scripts/
+
 # MacOS system files
 .DS_Store
 
