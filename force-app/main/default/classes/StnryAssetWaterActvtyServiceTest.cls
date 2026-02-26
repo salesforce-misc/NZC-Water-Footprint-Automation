@@ -12,7 +12,7 @@ private class StnryAssetWaterActvtyServiceTest {
     @IsTest
     static void linkOrCreateFootprints_emptyList_doesNothing() {
         User runAsUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
-        Test.runAs(runAsUser) {
+        System.runAs(runAsUser) {
             StnryAssetWaterActvtyService svc = StnryAssetWaterActvtyService.newInstance();
             Test.startTest();
             svc.linkOrCreateFootprints(new List<SObject>());

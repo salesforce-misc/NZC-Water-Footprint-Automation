@@ -12,7 +12,7 @@ private class StnryAssetWaterSchemaTest {
     @IsTest
     static void getActvtyStartDateField_returnsFieldOrNull() {
         User runAsUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
-        Test.runAs(runAsUser) {
+        System.runAs(runAsUser) {
             String result = StnryAssetWaterSchema.getActvtyStartDateField();
             System.assert(true, 'Should not throw; result=' + result);
         }

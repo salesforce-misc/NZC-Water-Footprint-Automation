@@ -13,7 +13,7 @@ private class StnryAssetWaterActvtyTriggerTest {
     @IsTest
     static void triggerFiresOnInsert() {
         User runAsUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
-        Test.runAs(runAsUser) {
+        System.runAs(runAsUser) {
             if (Application.getSObjectType('StnryAssetWaterActvty') == null) {
                 return;
             }
