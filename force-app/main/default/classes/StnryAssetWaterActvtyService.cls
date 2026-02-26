@@ -18,6 +18,11 @@ public with sharing class StnryAssetWaterActvtyService {
     private final fflib_ISObjectUnitOfWork unitOfWork;
     private final StnryAssetWaterFtprntSelector footprintSelector;
 
+    /**
+     * Constructs the service with UnitOfWork and Selector.
+     * @param uow Unit of Work for DML.
+     * @param selector Selector for StnryAssetWaterFtprnt queries.
+     */
     public StnryAssetWaterActvtyService(
         fflib_ISObjectUnitOfWork uow,
         StnryAssetWaterFtprntSelector selector
@@ -26,6 +31,10 @@ public with sharing class StnryAssetWaterActvtyService {
         this.footprintSelector = selector;
     }
 
+    /**
+     * Returns a new service instance with default UnitOfWork and Selector.
+     * @return StnryAssetWaterActvtyService instance.
+     */
     public static StnryAssetWaterActvtyService newInstance() {
         return new StnryAssetWaterActvtyService(
             Application.UnitOfWork.newInstance(),
@@ -38,6 +47,7 @@ public with sharing class StnryAssetWaterActvtyService {
     /**
      * Links each activity to an existing footprint or creates a new one.
      * Activity dates must fit within footprint dates.
+     * @param newRecords List of StnryAssetWaterActvty records (after insert).
      */
     public void linkOrCreateFootprints(List<SObject> newRecords) {
         if (newRecords == null || newRecords.isEmpty()) {
@@ -62,6 +72,52 @@ public with sharing class StnryAssetWaterActvtyService {
         if (actvtyStrt == null || actvtyEnd == null || ftprntStrt == null || ftprntEnd == null) {
             return;
         }
+        EnvrDateRange range = collectEnvrSrcIdsAndDateRange(activities, actvtyStrt, actvtyEnd);
+        if (range == null || range.envrSrcIds.isEmpty()) {
+            return;
+        }
+
+        List<SObject> footprints = footprintSelector.selectByEnvrSrcIdsAndDateRange(
+            range.envrSrcIds,
+            range.minStrtDt,
+            range.maxEndDt
+        );
+        Map<String, List<SObject>> envrIdToFootprints = indexFootprintsByEnvrSrcId(footprints);
+
+        Map<Id, Id> activityIdToFootprintId = new Map<Id, Id>();
+        List<SObject> toCreateFootprint = new List<SObject>();
+        FootprintMatchContext matchCtx = new FootprintMatchContext(ftprntStrt, ftprntEnd);
+
+        for (SObject a : activities) {
+            Id envrId = (Id) a.get(FLD_ENVR_SRC_ID);
+            if (envrId == null) {
+                continue;
+            }
+            Date actStrt = (Date) a.get(actvtyStrt);
+            Date actEnd = (Date) a.get(actvtyEnd);
+            SObject match = findMatchingFootprint(
+                envrIdToFootprints.get(envrId),
+                matchCtx.withDates(actStrt, actEnd)
+            );
+            if (match != null) {
+                activityIdToFootprintId.put(a.Id, match.Id);
+            } else {
+                toCreateFootprint.add(a);
+            }
+        }
+
+        updateActivitiesWithFootprintIds(activityIdToFootprintId);
+        if (!toCreateFootprint.isEmpty()) {
+            DateFieldNames fieldNames = new DateFieldNames(actvtyStrt, actvtyEnd, ftprntStrt, ftprntEnd);
+            createFootprintsAndLinkActivities(toCreateFootprint, fieldNames);
+        }
+    }
+
+    private EnvrDateRange collectEnvrSrcIdsAndDateRange(
+        List<SObject> activities,
+        String actvtyStrt,
+        String actvtyEnd
+    ) {
         Set<Id> envrSrcIds = new Set<Id>();
         Date minStrtDt = null;
         Date maxEndDt = null;
@@ -80,71 +136,45 @@ public with sharing class StnryAssetWaterActvtyService {
                 maxEndDt = maxEndDt == null ? ed : (ed > maxEndDt ? ed : maxEndDt);
             }
         }
-        if (envrSrcIds.isEmpty()) {
+        EnvrDateRange r = new EnvrDateRange();
+        r.envrSrcIds = envrSrcIds;
+        r.minStrtDt = minStrtDt;
+        r.maxEndDt = maxEndDt;
+        return r;
+    }
+
+    private void updateActivitiesWithFootprintIds(Map<Id, Id> activityIdToFootprintId) {
+        if (activityIdToFootprintId.isEmpty()) {
             return;
         }
-
-        List<SObject> footprints = footprintSelector.selectByEnvrSrcIdsAndDateRange(
-            envrSrcIds,
-            minStrtDt,
-            maxEndDt
-        );
-        Map<String, List<SObject>> envrIdToFootprints = indexFootprintsByEnvrSrcId(footprints);
-
-        Map<Id, Id> activityIdToFootprintId = new Map<Id, Id>();
-        List<SObject> toCreateFootprint = new List<SObject>();
-
-        for (SObject a : activities) {
-            Id envrId = (Id) a.get(FLD_ENVR_SRC_ID);
-            if (envrId == null) {
-                continue;
-            }
-            Date actStrt = (Date) a.get(actvtyStrt);
-            Date actEnd = (Date) a.get(actvtyEnd);
-            SObject match = findMatchingFootprint(
-                envrIdToFootprints.get(envrId),
-                envrId,
-                actStrt,
-                actEnd,
-                ftprntStrt,
-                ftprntEnd
-            );
-            if (match != null) {
-                activityIdToFootprintId.put(a.Id, match.Id);
-            } else {
-                toCreateFootprint.add(a);
-            }
-        }
-
         Schema.SObjectType actvtyType = Application.getSObjectType('StnryAssetWaterActvty');
-        Schema.SObjectType ftprntType = Application.getSObjectType('StnryAssetWaterFtprnt');
-
-        if (!activityIdToFootprintId.isEmpty()) {
-            fflib_ISObjectUnitOfWork uow1 = Application.UnitOfWork.newInstance();
-            for (Id actId : activityIdToFootprintId.keySet()) {
-                SObject toUpdate = actvtyType.newSObject();
-                toUpdate.put('Id', actId);
-                toUpdate.put(FLD_FTPRNT_ID, activityIdToFootprintId.get(actId));
-                uow1.registerDirty(toUpdate);
-            }
-            uow1.commitWork();
+        fflib_ISObjectUnitOfWork uow = Application.UnitOfWork.newInstance();
+        for (Id actId : activityIdToFootprintId.keySet()) {
+            SObject toUpdate = actvtyType.newSObject();
+            toUpdate.put('Id', actId);
+            toUpdate.put(FLD_FTPRNT_ID, activityIdToFootprintId.get(actId));
+            uow.registerDirty(toUpdate);
         }
+        uow.commitWork();
+    }
 
-        if (toCreateFootprint.isEmpty()) {
-            return;
-        }
-
+    private void createFootprintsAndLinkActivities(
+        List<SObject> toCreateFootprint,
+        DateFieldNames fieldNames
+    ) {
         String footprintStage = StnryAssetWaterSchema.getFtprntDefaultFootprintStage();
         if (footprintStage == null) {
             return;
         }
+        Schema.SObjectType actvtyType = Application.getSObjectType('StnryAssetWaterActvty');
+        Schema.SObjectType ftprntType = Application.getSObjectType('StnryAssetWaterFtprnt');
 
         Map<String, SObject> envrYearToFootprint = new Map<String, SObject>();
         Map<Id, String> activityIdToEnvrYearKey = new Map<Id, String>();
         for (SObject a : toCreateFootprint) {
             Id envrId = (Id) a.get(FLD_ENVR_SRC_ID);
-            Date actStrt = (Date) a.get(actvtyStrt);
-            Date actEnd = (Date) a.get(actvtyEnd);
+            Date actStrt = (Date) a.get(fieldNames.actvtyStrt);
+            Date actEnd = (Date) a.get(fieldNames.actvtyEnd);
             Integer year = actStrt != null
                 ? actStrt.year()
                 : (actEnd != null ? actEnd.year() : Date.today().year());
@@ -154,8 +184,8 @@ public with sharing class StnryAssetWaterActvtyService {
                 fp.put('Name', 'Water Footprint ' + year);
                 fp.put('FootprintStage', footprintStage);
                 fp.put(FLD_ENVR_SRC_ID, envrId);
-                fp.put(ftprntStrt, Date.newInstance(year, 1, 1));
-                fp.put(ftprntEnd, Date.newInstance(year, 12, 31));
+                fp.put(fieldNames.ftprntStrt, Date.newInstance(year, 1, 1));
+                fp.put(fieldNames.ftprntEnd, Date.newInstance(year, 12, 31));
                 envrYearToFootprint.put(key, fp);
             }
             activityIdToEnvrYearKey.put(a.Id, key);
@@ -198,23 +228,55 @@ public with sharing class StnryAssetWaterActvtyService {
 
     private SObject findMatchingFootprint(
         List<SObject> candidates,
-        Id envrSrcId,
-        Date actStrtDt,
-        Date actEndDt,
-        String ftprntStrtField,
-        String ftprntEndField
+        FootprintMatchContext ctx
     ) {
-        if (candidates == null || actStrtDt == null || actEndDt == null) {
+        if (candidates == null || ctx == null || ctx.actStrt == null || ctx.actEnd == null) {
             return null;
         }
         for (SObject fp : candidates) {
-            Date fpStrt = (Date) fp.get(ftprntStrtField);
-            Date fpEnd = (Date) fp.get(ftprntEndField);
+            Date fpStrt = (Date) fp.get(ctx.strtField);
+            Date fpEnd = (Date) fp.get(ctx.endField);
             if (fpStrt != null && fpEnd != null &&
-                actStrtDt >= fpStrt && actEndDt <= fpEnd) {
+                ctx.actStrt >= fpStrt && ctx.actEnd <= fpEnd) {
                 return fp;
             }
         }
         return null;
+    }
+
+    private class EnvrDateRange {
+        Set<Id> envrSrcIds;
+        Date minStrtDt;
+        Date maxEndDt;
+    }
+
+    private class DateFieldNames {
+        String actvtyStrt;
+        String actvtyEnd;
+        String ftprntStrt;
+        String ftprntEnd;
+        DateFieldNames(String actvtyStrt, String actvtyEnd, String ftprntStrt, String ftprntEnd) {
+            this.actvtyStrt = actvtyStrt;
+            this.actvtyEnd = actvtyEnd;
+            this.ftprntStrt = ftprntStrt;
+            this.ftprntEnd = ftprntEnd;
+        }
+    }
+
+    private class FootprintMatchContext {
+        Date actStrt;
+        Date actEnd;
+        String strtField;
+        String endField;
+        FootprintMatchContext(String strtField, String endField) {
+            this.strtField = strtField;
+            this.endField = endField;
+        }
+        FootprintMatchContext withDates(Date actStrt, Date actEnd) {
+            FootprintMatchContext c = new FootprintMatchContext(strtField, endField);
+            c.actStrt = actStrt;
+            c.actEnd = actEnd;
+            return c;
+        }
     }
 }

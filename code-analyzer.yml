@@ -1,0 +1,29 @@
+# Salesforce Code Analyzer Configuration
+# https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/config-custom.html
+
+# Disable flow engine (requires Python 3.10+)
+engines:
+  flow:
+    disable_engine: true
+
+# Rule overrides for project conventions
+rules:
+  pmd:
+    # Trigger delegates to Service (Apex Rules pattern)
+    AvoidLogicInTrigger:
+      severity: 5  # Info
+    # Test methods use Given_When_Then style: method_scenario_outcome
+    MethodNamingConventions:
+      severity: 5  # Info
+    # Application.cls: UnitOfWork and Selector follow fflib API
+    FieldNamingConventions:
+      severity: 5  # Info
+    # Service orchestration logic can exceed strict thresholds
+    CognitiveComplexity:
+      severity: 5  # Info
+    CyclomaticComplexity:
+      severity: 5  # Info
+    NcssCount:
+      severity: 5  # Info
+    ExcessiveParameterList:
+      severity: 5  # Info
