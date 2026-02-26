@@ -158,13 +158,13 @@ graph TB
 
 ### 🧩 **Key Components**
 
-| Component                       | Description                                                                 |
-| ------------------------------- | --------------------------------------------------------------------------- |
-| `StnryAssetWaterActvtyTrigger`  | After-insert trigger; delegates to Service for footprint linking            |
-| `StnryAssetWaterActvtyService`   | Orchestrates find-or-create footprint logic; uses Selector and UnitOfWork    |
-| `StnryAssetWaterFtprntSelector`  | Encapsulates SOQL for StnryAssetWaterFtprnt; `selectByEnvrSrcIdsAndDateRange()` |
-| `StnryAssetWaterSchema`         | Discovers date field API names (handles org schema variations)              |
-| `Application`                   | DI factory for UnitOfWork and Selector resolution                            |
+| Component                       | Description                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------- |
+| `StnryAssetWaterActvtyTrigger`  | After-insert trigger; delegates to Service for footprint linking                |
+| `StnryAssetWaterActvtyService`  | Orchestrates find-or-create footprint logic; uses Selector and UnitOfWork       |
+| `StnryAssetWaterFtprntSelector` | Encapsulates SOQL for StnryAssetWaterFtprnt; `selectByEnvrSrcIdsAndDateRange()` |
+| `StnryAssetWaterSchema`         | Discovers date field API names (handles org schema variations)                  |
+| `Application`                   | DI factory for UnitOfWork and Selector resolution                               |
 
 ---
 
@@ -210,6 +210,7 @@ When reporting bugs, please include:
 ## 🆘 Support
 
 - 📚 **Documentation**: See [REPOSITORY_SUMMARY.md](REPOSITORY_SUMMARY.md) for architecture details
+- 📦 **Dependencies**: See [DEPENDENCIES.md](DEPENDENCIES.md) for dependency graph setup and npm packages
 - 🐛 **Issues**: Report bugs via [GitHub Issues](https://github.com/YOUR_GITHUB_ORG/water-footprint-automation/issues)
 - 💬 **Discussions**: Join the conversation in [GitHub Discussions](https://github.com/YOUR_GITHUB_ORG/water-footprint-automation/discussions)
 - 📧 **Contact**: Reach out to the maintainers for enterprise support
