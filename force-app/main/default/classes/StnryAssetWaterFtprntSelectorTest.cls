@@ -12,7 +12,7 @@ private class StnryAssetWaterFtprntSelectorTest {
     @IsTest
     static void selectByEnvrSrcIdsAndDateRange_emptySet_returnsEmpty() {
         User runAsUser = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
-        Test.runAs(runAsUser) {
+        System.runAs(runAsUser) {
             StnryAssetWaterFtprntSelector sel = new StnryAssetWaterFtprntSelector();
             List<SObject> result = sel.selectByEnvrSrcIdsAndDateRange(
                 new Set<Id>(),
