@@ -35,6 +35,17 @@ Once enabled, GitHub will automatically parse `package.json` and `package-lock.j
 - **Dependencies**: **Insights** → **Dependency graph** → **Dependencies**
 - **Dependabot alerts**: **Security** → **Dependabot alerts** (if enabled)
 
+## OSPO License Review
+
+For OSPO submission, generate a license report for all transitive dependencies:
+
+```bash
+npx license-checker --json > licenses.json
+node tools/generate-license-report.js
+```
+
+This produces `licenses-report.csv` for Google Sheets import. See [OSPO-LICENSE-REVIEW-EMAIL.md](OSPO-LICENSE-REVIEW-EMAIL.md) for the email draft to OSS Legal.
+
 ## References
 
 - [About the dependency graph](https://docs.github.com/en/code-security/concepts/supply-chain-security/about-the-dependency-graph)

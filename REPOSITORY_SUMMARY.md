@@ -37,11 +37,11 @@ LLM-optimized overview of the Water Footprint Automation project structure, arch
 
 This project uses a **trimmed** fflib subset — only classes required for the StnryAssetWater use case:
 
-| Category | Classes |
-|----------|---------|
-| **Core** | fflib_Application, fflib_SObjectUnitOfWork, fflib_SObjectSelector, fflib_QueryFactory |
+| Category       | Classes                                                                                                                                                                                                                                         |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Core**       | fflib_Application, fflib_SObjectUnitOfWork, fflib_SObjectSelector, fflib_QueryFactory                                                                                                                                                           |
 | **Interfaces** | fflib_ISObjectUnitOfWork, fflib_ISelectorFactory, fflib_IUnitOfWorkFactory, fflib_IServiceFactory, fflib_ISObjectSelector, fflib_IDomain, fflib_IDomainFactory, fflib_IDomainConstructor, fflib_ISObjectDomain, fflib_IObjects, fflib_ISObjects |
-| **Supporting** | fflib_SObjectDescribe, fflib_SecurityUtils, fflib_StringBuilder, fflib_SObjectDomain, fflib_SObjects, fflib_Objects |
+| **Supporting** | fflib_SObjectDescribe, fflib_SecurityUtils, fflib_StringBuilder, fflib_SObjectDomain, fflib_SObjects, fflib_Objects                                                                                                                             |
 
 **Not included**: fflib_ApexMocks and related mock classes (fflib_Match, fflib_System, fflib_Answer, etc.) — removed as unused for this use case.
 
@@ -71,7 +71,7 @@ force-app/main/default/
 - **StnryAssetWaterFtprnt**: Water footprint records (Net Zero Cloud)
 - **StnryAssetEnvrSrc**: Environment source / facility (Net Zero Cloud)
 
-**Note:** Bulk data load scripts (transform-waste-csv.py, transform-water-csv.py, run-upsert.sh, etc.) are not included in this repository; they are excluded via `.gitignore`. This repo contains only the Apex automation (trigger, service, selector, schema).
+**Bulk data scripts:** CSV transform scripts for waste and water are in `scripts/`. See [scripts/README.md](scripts/README.md) for usage and examples. The unified `transform-csv.py` supports both types via `--type waste|water`; `transform-waste-csv.py` and `transform-water-csv.py` are backward-compatible wrappers.
 
 ## Development
 
