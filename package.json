@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "description": "Water Footprint Automation",
   "scripts": {
+    "license-report": "npx license-checker --json > licenses.json && node tools/generate-license-report.js",
     "prettier": "prettier --write \"**/*.{cls,cmp,component,css,html,js,json,md,page,trigger,xml,yaml,yml}\"",
     "prettier:verify": "prettier --check \"**/*.{cls,cmp,component,css,html,js,json,md,page,trigger,xml,yaml,yml}\"",
     "prepare": "husky || true",

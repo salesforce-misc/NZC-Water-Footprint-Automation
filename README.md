@@ -132,6 +132,20 @@ The StnryAssetWaterActvty trigger runs automatically on insert:
 3. **Service** finds or creates matching StnryAssetWaterFtprnt records and populates `StnryAssetWaterFtprntId` on activities
 4. **No manual steps** required — footprint linking is fully automated
 
+### 📊 **Bulk Data Load (CSV Transform)**
+
+For loading waste and water data from CSV into Net Zero Cloud:
+
+```bash
+# Waste
+python scripts/transform-csv.py --type waste --csv waste.csv --org MyOrg
+
+# Water
+python scripts/transform-csv.py --type water --csv water.csv --org MyOrg
+```
+
+See [scripts/README.md](scripts/README.md) for full usage, examples, and options.
+
 ---
 
 ## 🏗️ Technical Architecture
@@ -209,7 +223,7 @@ When reporting bugs, please include:
 
 ## 🆘 Support
 
-- 📚 **Documentation**: See [REPOSITORY_SUMMARY.md](REPOSITORY_SUMMARY.md) for architecture details
+- 📚 **Documentation**: See [REPOSITORY_SUMMARY.md](REPOSITORY_SUMMARY.md) for architecture details; [scripts/README.md](scripts/README.md) for CSV transform usage
 - 📦 **Dependencies**: See [DEPENDENCIES.md](DEPENDENCIES.md) for dependency graph setup and npm packages
 - 🐛 **Issues**: Report bugs via [GitHub Issues](https://github.com/YOUR_GITHUB_ORG/water-footprint-automation/issues)
 - 💬 **Discussions**: Join the conversation in [GitHub Discussions](https://github.com/YOUR_GITHUB_ORG/water-footprint-automation/discussions)

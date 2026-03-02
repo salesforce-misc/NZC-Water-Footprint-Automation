@@ -14,6 +14,10 @@ deploy-options.json
 # LWC Jest coverage reports
 coverage/
 
+# OSPO license report (generated)
+licenses.json
+licenses-report.csv
+
 # Logs
 logs
 *.log
@@ -35,6 +39,10 @@ node_modules/
 
 # Scripts and data load output
 scripts/
+
+# Salesforce bulk job output
+*-failed-records.csv
+*-success-records.csv
 
 # MacOS system files
 .DS_Store
