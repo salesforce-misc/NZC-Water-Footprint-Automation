@@ -28,6 +28,9 @@ yarn-error.log*
 # Dependency directories
 node_modules/
 
+# Code Analyzer config (local)
+code-analyzer.yml
+
 # ApexPMD cache
 .pmdCache
 
