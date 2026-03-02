@@ -1,78 +1,86 @@
 # Contributing to Water Footprint Automation
 
-Thank you for your interest in contributing! This document explains how to contribute, report bugs, and the rules of engagement.
+Thank you for your interest in contributing to the Water Footprint Automation project! We welcome contributions from the community.
 
 ## How to Contribute
 
-### Reporting Bugs
+### 1. Fork and Clone
 
-If you find a bug, please report it via [GitHub Issues](https://github.com/YOUR_GITHUB_ORG/water-footprint-automation/issues).
+1. Fork this repository to your GitHub account
+2. Clone your fork locally:
+   ```bash
+   git clone https://github.com/YOUR-USERNAME/NZC-Water-Footprint-Automation.git
+   ```
 
-When reporting bugs, include:
+### 2. Set Up Development Environment
 
-- **Steps to reproduce** the issue
-- **Expected vs. actual behavior**
-- **Salesforce org version and edition**
-- **Screenshots or error messages** (if applicable)
+1. Ensure you have Salesforce CLI installed
+2. Set up your scratch org or development org
+3. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-### Suggesting Features
+### 3. Make Your Changes
 
-Feature requests are welcome! Open an issue with the `enhancement` label and describe:
+1. Create a new branch for your feature:
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
+2. Make your changes following our coding standards
+3. Test your changes thoroughly
+4. Run linting and formatting:
+   ```bash
+   npm run lint
+   npm run prettier
+   ```
 
-- The problem or use case you're trying to solve
-- Your proposed solution
-- Any alternatives you've considered
+### 4. Submit a Pull Request
 
-### Submitting Code Changes
+1. Commit your changes with descriptive messages
+2. Push your branch to your fork
+3. Open a pull request with:
+   - Clear description of changes
+   - Any relevant issue numbers
+   - Test results or screenshots
 
-1. **Fork** the repository
-2. **Create** a feature branch (`git checkout -b feature/your-feature-name`)
-3. **Make** your changes following our [Development Guidelines](#development-guidelines)
-4. **Commit** with clear messages (`git commit -m 'Add feature: description'`)
-5. **Push** to your fork (`git push origin feature/your-feature-name`)
-6. **Open** a Pull Request against the `main` branch
+## Coding Standards
 
-### Pull Request Process
+### Apex Code
 
-- Ensure all tests pass
-- Update documentation for new features
-- Follow the [Development Guidelines](#development-guidelines)
-- Maintainers will review and may request changes
-
-## Development Guidelines
-
-### Code Standards
-
-- Follow [Salesforce Apex coding standards](https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_classes_best_practices.htm)
+- Follow Salesforce Apex best practices
 - Adhere to Apex Enterprise Patterns in `.cursor/rules/Apex Rules.mdc`:
   - Selector/Service layering
   - Unit of Work for all DML
   - No SOQL/DML in loops
-- Include comprehensive test coverage (>75% preferred, 75% minimum)
-- Add copyright headers to new source files (see existing files for format)
-
-### Testing
-
-- Run tests before submitting: `sf apex run test --code-coverage --result-format human --wait 10`
-- Test in a sandbox before production deployment
-- Include unit tests for new Apex classes
+- Use meaningful variable and method names
+- Include proper error handling
+- Add comprehensive test coverage (minimum 75%, 85% preferred)
 
 ### Documentation
 
 - Update README.md for user-facing changes
 - Update REPOSITORY_SUMMARY.md for architecture changes
-- Add inline comments for non-obvious logic
+- Add inline comments for complex logic
 
-## Rules of Engagement
+## Code Review Process
 
-- Be respectful and constructive in all communications
-- Focus on the code and ideas, not the person
-- Maintainers reserve the right to close issues or PRs that don't align with project goals
-- By contributing, you agree that your contributions will be licensed under the Apache License 2.0
+1. All submissions require review before merging
+2. We may suggest changes, improvements, or alternatives
+3. Please respond to feedback in a timely manner
+4. Once approved, a maintainer will merge your PR
 
-## Questions?
+## Community Guidelines
 
-- Open a [GitHub Discussion](https://github.com/YOUR_GITHUB_ORG/water-footprint-automation/discussions) for questions
-- Check existing issues and discussions before creating new ones
+- Be respectful and inclusive
+- Follow our Code of Conduct
+- Help others when possible
+- Ask questions if you're unsure
 
-Thank you for contributing!
+## Getting Help
+
+- Open an issue for bugs or feature requests
+- Check existing issues and discussions
+- Reach out to maintainers for guidance
+
+Thank you for contributing to make this project better!
